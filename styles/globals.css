@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  background-color: #171B22;
+}
+
+/* The pin: the one signature detail every notice card carries, as if
+   physically tacked to a board. Quiet, not animated, always present. */
+.notice-pin {
+  position: absolute;
+  top: -9px;
+  left: 22px;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #e5877b, #b0392b 65%, #7a2318);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+}
+
+.notice-pin.urgent {
+  background: radial-gradient(circle at 35% 30%, #ff8f7d, #c0392b 60%, #7a2318);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .notice-card-enter {
+    animation: notice-settle 240ms ease-out;
+  }
+}
+
+@keyframes notice-settle {
+  from {
+    opacity: 0;
+    transform: translateY(4px) rotate(-0.4deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(var(--tilt, 0deg));
+  }
+}
