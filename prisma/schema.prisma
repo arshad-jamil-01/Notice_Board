@@ -1,0 +1,46 @@
+// Prisma schema for the Notice Board
+// Default provider: MySQL (e.g. TiDB Cloud - free, MySQL-compatible)
+//
+// To use Postgres (Neon / Supabase) instead:
+//   1. change provider below to "postgresql"
+//   2. change @db.LongText to @db.Text on the `image` field
+//   (everything else works unchanged on both)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// NOTE: Priority is intentionally declared as [Urgent, Normal].
+// Both MySQL ENUM and Postgres enum types sort ascending by *declaration
+// order*, not alphabetically. So `orderBy: { priority: 'asc' }` in Prisma
+// naturally places all Urgent notices before all Normal notices, entirely
+// inside the database query - no in-memory/browser sorting involved.
+enum Priority {
+  Urgent
+  Normal
+}
+
+enum Category {
+  Exam
+  Event
+  General
+}
+
+model Notice {
+  id          Int      @id @default(autoincrement())
+  title       String   @db.VarChar(200)
+  body        String   @db.Text
+  category    Category @default(General)
+  priority    Priority @default(Normal)
+  publishDate DateTime
+  image       String?  @db.LongText // optional base64 data-URL, bonus feature
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([priority, publishDate])
+}
